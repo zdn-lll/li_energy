@@ -34,9 +34,9 @@
 | --- | --- |
 | ![月度账本](screenshots/monthly.png) | ![充电记录](screenshots/charges.png) |
 
-| 设置 | 手机视口 |
+| 设置 | Android 界面（模拟器实测） |
 | --- | --- |
-| ![设置](screenshots/settings.png) | ![手机](screenshots/mobile_overview.png) |
+| ![设置](screenshots/settings.png) | ![Android 界面](screenshots/mobile_overview.png) |
 
 ## 启动（源码 / 浏览器模式）
 
