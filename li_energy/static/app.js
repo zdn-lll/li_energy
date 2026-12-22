@@ -465,7 +465,15 @@
         if (!state.overview) await loadOverview();
         renderCurrent();
       }
-      $('#mainContent').scrollIntoView({ block: 'start', behavior: 'auto' });
+      // Scroll to the document top, not to #mainContent: the sticky topbar
+      // would otherwise cover the first ~70px of the new view on mobile.
+      // Temporarily disable CSS smooth scrolling so touch/WebView switches
+      // land at the top immediately instead of animating for over a second.
+      const root = document.documentElement;
+      const previousScrollBehavior = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo(0, 0);
+      root.style.scrollBehavior = previousScrollBehavior;
     } catch (error) {
       toast(error.message, 'error');
     }
@@ -1392,8 +1400,8 @@
                 <div class="field span-2">
                   <label for="loginIdentity">登录身份</label>
                   <select class="select" id="loginIdentity" name="login_identity">
-                    <option value="livis" ${loginIdentity === 'livis' ? 'selected' : ''}>理想同学 · 独立登录位（推荐，手机 App 可同时在线）</option>
-                    <option value="lixiang" ${loginIdentity === 'lixiang' ? 'selected' : ''}>理想汽车 · 主 App 登录位（与手机 App 共用会话）</option>
+                    <option value="livis" ${loginIdentity === 'livis' ? 'selected' : ''}>理想同学 · 独立登录位（推荐）</option>
+                    <option value="lixiang" ${loginIdentity === 'lixiang' ? 'selected' : ''}>理想汽车 · 主 App 登录位</option>
                   </select>
                   <span class="hint">选「理想同学」使用单独 OAuth client 登录，不占用手机 App 的登录位。想切换身份时先点右上「退出」，再用另一身份登录。</span>
                 </div>
@@ -1437,6 +1445,37 @@
           </div>
         </section>
       </div>`;
+    // Balance the desktop cards into two independent columns so tall cards do
+    // not leave holes in a row-aligned grid. On small screens CSS makes the
+    // columns `display: contents` and orders the cards logically.
+    const settingsGrid = panel.querySelector('.settings-grid');
+    if (settingsGrid) {
+      const settingsKeys = {
+        '车辆信息': 'vehicle',
+        '剩余电量口径': 'battery',
+        '累计值校准': 'calibration',
+        '账号连接': 'account',
+        '隐私与维护': 'privacy',
+      };
+      const cards = Array.from(settingsGrid.children).filter((node) => node.tagName === 'SECTION');
+      const cardByKey = {};
+      cards.forEach((card) => {
+        const heading = card.querySelector('h3');
+        const key = settingsKeys[(heading?.textContent || '').trim()];
+        if (!key) return;
+        card.dataset.settingsCard = key;
+        cardByKey[key] = card;
+      });
+      settingsGrid.innerHTML = '';
+      [['vehicle', 'calibration', 'privacy'], ['battery', 'account']].forEach((keys) => {
+        const column = document.createElement('div');
+        column.className = 'settings-column';
+        keys.forEach((key) => {
+          if (cardByKey[key]) column.appendChild(cardByKey[key]);
+        });
+        settingsGrid.appendChild(column);
+      });
+    }
     const batteryGroup = $('#batteryForm .segmented');
     if (batteryGroup) applyBatteryMode(batteryGroup, batteryMode);
   }
