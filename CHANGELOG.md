@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.3.5 — 2026-12-22
+
+- Desktop settings: cards are now balanced into two independent columns (vehicle + calibration + privacy on the left, battery + account on the right), removing the large vertical holes caused by row-aligned grid heights. Below 1100px the cards become a single logical column.
+- Mobile: fixed `.page-grid` not collapsing at narrow widths, which made the charge-record and data-source cards overlap and squeezed tables into a few pixels.
+- Mobile: cards in the charge summary and overview/metric groups use compact two-column grids; summary cards no longer stack one per screen.
+- Mobile: sticky topbar is opaque on small screens, navigation always scrolls to the document top (no more sticky-header covering the top of the new view), and the monthly chart no longer leaves a large blank gap below the SVG.
+- Mobile: increased touch targets for buttons, tabs, table links and modal close; added a "左右滑动" cue to table headings; connected-account rows wrap cleanly; login identity labels shortened so the select is readable.
+- Version bump to 1.3.5 (Windows EXE + Android APK); 79 Python tests pass; UI verified on Windows 11 native WebView2 and Android 11 (API 30) emulator with real touch input.
+
 ## 1.3.4 — 2026-12-22
 
 - Added a native Windows desktop build (`desktop.py` + PyInstaller + pywebview/WebView2); it runs the local Flask app in a native window without opening a browser.
