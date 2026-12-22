@@ -1,0 +1,63 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+data/
+reference/
+*.log
+.pytest_cache/
+build/
+/LiEnergyLedger.spec
+assets/*.icns
+
+# Native build caches and secrets (release binaries are committed/uploaded
+# explicitly; intermediate build folders and local SDK paths are not).
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+android/.idea/
+android/captures/
+*.apk
+!dist/LiEnergyLedger-android.apk
+*.aab
+*.keystore
+*.jks
+*.pem
+*.p12
+local.properties
+.kotlin/
+gradle/.gradle/
+
+# Local runtime / test data
+li-energy-data/
+*.sqlite3
+*.sqlite3-*
+.vault.key
+tests.log
+
+
+# 由 dsh-ledger-memory 追加
+# ── dsh-ledger-memory：记忆文件默认不进版本库（含用户原话 / 本机路径 / 私有项目名）──
+# ★ 要公开这些内容，请**显式删掉**下面这几行 —— 默认挡是因为泄露不可撤销。
+LEDGER.md
+DECISIONS.md
+JOURNAL.md
+GOALS.md
+LESSONS.md
+PRINCIPLES.md
+.dsh-ledger.json
+/decisions/
+/lessons/
+/goals/
+/_ledger-archive/
+/_ledger-log/
+/_stash/
+/_handoff/
+/_backup/
+/extensions/
+decisions
+lessons
+goals
+extensions
+/li-energy-ledger-memory/

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#17352b">
+  <meta name="description" content="理想汽车真实能耗账本：用总充电量、剩余电量与总里程，算清每一公里。">
+  <title>理想汽车 · 真实能耗账本</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css?v=1.3.4">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="主导航">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" fill="none">
+            <path d="M8 27.5 20 10l12 17.5" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M13.5 27.5h13" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+            <circle cx="20" cy="22" r="2.6" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <span class="brand-kicker">LI ENERGY</span>
+          <strong>真实能耗账本</strong>
+        </div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="nav-item is-active" data-view="overview" type="button">
+          <span class="nav-icon" data-icon="overview"></span><span>总览</span>
+        </button>
+        <button class="nav-item" data-view="monthly" type="button">
+          <span class="nav-icon" data-icon="monthly"></span><span>月度账本</span>
+        </button>
+        <button class="nav-item" data-view="charges" type="button">
+          <span class="nav-icon" data-icon="charge"></span><span>充电记录</span>
+        </button>
+        <button class="nav-item" data-view="data" type="button">
+          <span class="nav-icon" data-icon="data"></span><span>数据源</span>
+        </button>
+        <button class="nav-item" data-view="settings" type="button">
+          <span class="nav-icon" data-icon="settings"></span><span>设置</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-note">
+        <span class="sidebar-note-dot"></span>
+        <div>
+          <strong>本地优先</strong>
+          <p>令牌、里程与充电数据只保存在这台电脑。</p>
+        </div>
+      </div>
+      <div class="sidebar-version">v1.3.4 · 非官方自用工具</div>
+    </aside>
+
+    <div class="sidebar-scrim" id="sidebarScrim"></div>
+
+    <div class="main-shell">
+      <header class="topbar">
+        <button class="icon-btn mobile-menu" id="mobileMenu" type="button" aria-label="打开导航">
+          <span data-icon="menu"></span>
+        </button>
+        <div class="topbar-title">
+          <span class="eyebrow" id="pageEyebrow">DASHBOARD</span>
+          <h1 id="pageTitle">总览</h1>
+        </div>
+        <div class="topbar-actions">
+          <div class="status-pill" id="connectionPill">
+            <span class="status-dot"></span><span id="connectionText">未连接</span>
+          </div>
+          <button class="btn btn-sync" id="syncButton" type="button">
+            <span class="btn-icon" data-icon="refresh"></span>
+            <span id="syncButtonText">同步车辆数据</span>
+          </button>
+        </div>
+      </header>
+      <div class="top-progress" id="syncProgress" hidden>
+        <span id="syncProgressFill"></span>
+      </div>
+
+      <main class="content" id="mainContent">
+        <section class="view" id="view-overview" data-view-panel="overview"></section>
+        <section class="view" id="view-monthly" data-view-panel="monthly" hidden></section>
+        <section class="view" id="view-charges" data-view-panel="charges" hidden></section>
+        <section class="view" id="view-data" data-view-panel="data" hidden></section>
+        <section class="view" id="view-settings" data-view-panel="settings" hidden></section>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+  <div id="modalRoot"></div>
+
+  <script src="/static/app.js?v=1.3.4" defer></script>
+</body>
+</html>
