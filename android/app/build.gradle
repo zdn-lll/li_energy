@@ -1,0 +1,81 @@
+plugins {
+    id 'com.android.application'
+    id 'com.chaquo.python'
+}
+
+def repoRoot = rootProject.projectDir.parentFile
+def buildPythonPath = System.getenv('LI_ENERGY_BUILD_PYTHON')
+
+android {
+    namespace 'com.zdnlll.lienergy'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.zdnlll.lienergy'
+        minSdk 24
+        targetSdk 34
+        versionCode 10304
+        versionName '1.3.4'
+
+        ndk {
+            abiFilters 'arm64-v8a', 'x86_64'
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.debug
+        }
+    }
+
+    buildFeatures {
+        buildConfig false
+    }
+}
+
+chaquopy {
+    defaultConfig {
+        version = '3.12'
+        if (buildPythonPath) {
+            buildPython(buildPythonPath)
+        }
+        pip {
+            install('Flask>=3.0,<4')
+            install('requests>=2.31,<3')
+            install('cryptography>=42,<52')
+            install('bcrypt>=3.2,<6')
+            install('PyNaCl>=1.5,<2')
+        }
+    }
+    sourceSets {
+        getByName('main') {
+            srcDir('src/main/python')
+            srcDir(layout.buildDirectory.dir('python-src').get().asFile)
+        }
+    }
+}
+
+def syncPythonSources = tasks.register('syncPythonSources', Sync) {
+    from(new File(repoRoot, 'li_energy')) {
+        into 'li_energy'
+        exclude '**/__pycache__/**'
+        exclude '**/*.pyc'
+    }
+    into layout.buildDirectory.dir('python-src')
+}
+
+tasks.matching {
+    it.name.startsWith('merge') && it.name.endsWith('PythonSources')
+}.configureEach {
+    dependsOn(syncPythonSources)
+}
+
+tasks.named('preBuild').configure {
+    dependsOn(syncPythonSources)
+}
