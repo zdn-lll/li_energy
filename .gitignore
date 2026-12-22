@@ -18,8 +18,8 @@ android/app/build/
 android/local.properties
 android/.idea/
 android/captures/
+dist/
 *.apk
-!dist/LiEnergyLedger-android.apk
 *.aab
 *.keystore
 *.jks

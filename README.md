@@ -12,8 +12,8 @@
 
 ## 下载与安装
 
-- **Windows 原生版**：[`dist/LiEnergyLedger.exe`](dist/LiEnergyLedger.exe)（Windows 10/11，64 位）。双击后直接在原生窗口里显示界面，不打开浏览器；首次启动会在 EXE 同目录创建 `li-energy-data` 保存数据和加密密钥。
-- **Android 版**：[`dist/LiEnergyLedger-android.apk`](dist/LiEnergyLedger-android.apk)（Android 7.0+，arm64-v8a / x86_64）。安装后界面直接显示在 App 内；数据保存在应用私有目录。仅官方 H5 短信验证页、文件选择与 CSV 下载会调用系统组件。
+- **Windows 原生版**：[`LiEnergyLedger.exe`](https://github.com/zdn-lll/li_energy/releases/download/v1.3.4/LiEnergyLedger.exe)（Windows 10/11，64 位）。双击后直接在原生窗口里显示界面，不打开浏览器；首次启动会在 EXE 同目录创建 `li-energy-data` 保存数据和加密密钥。
+- **Android 版**：[`LiEnergyLedger-android.apk`](https://github.com/zdn-lll/li_energy/releases/download/v1.3.4/LiEnergyLedger-android.apk)（Android 7.0+，arm64-v8a / x86_64）。安装后界面直接显示在 App 内；数据保存在应用私有目录。仅官方 H5 短信验证页、文件选择与 CSV 下载会调用系统组件。
 - 两个原生包都与本仓库的 Python 前端/后端使用同一套界面与公式；Windows 版已在本机 Windows 11 验证，Android 版已在 Android 11（API 30）模拟器验证。Android 侧载 APK 使用调试证书签名，正式上架需替换自己的发布签名。
 - 生成的 CSV 在 Android 上保存到系统 `Download` 目录；在 Windows 浏览器源运行时由浏览器下载。
 
@@ -224,7 +224,7 @@ desktop.py                     Windows 原生窗口入口（pywebview）
 assets/                        EXE / APK 图标源文件
 android/                       Chaquopy + WebView Android 工程
 scripts/                       build_windows.ps1 / build_android.ps1
-dist/                          已构建的 Windows EXE 与 Android APK
+dist/                          本地构建输出（安装包不提交，发布到 GitHub Releases）
 li_energy/
   web.py                       Flask 路由与静态页面
   auth.py                      登录 / 短信验证引导 / 令牌导入 / 刷新 / 退出
