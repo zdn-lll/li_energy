@@ -766,8 +766,8 @@ details.advanced .form-grid { margin-top: 13px; }
   .topbar-actions .status-pill { display: none; }
   .topbar { gap: 10px; padding: 10px 16px; min-height: 68px; background: var(--bg); }
   .topbar-actions { gap: 6px; }
-  .btn-sync { padding: 9px 12px; }
-  .btn-sync span:last-child { max-width: 100px; overflow: hidden; text-overflow: ellipsis; }
+  .topbar .btn-sync { padding: 9px 12px; }
+  .topbar .btn-sync span:last-child { max-width: 100px; overflow: hidden; text-overflow: ellipsis; }
   .content { padding: 16px 16px 56px; }
   .page-lead { gap: 12px; margin-bottom: 16px; }
   .page-lead h2 { font-size: 22px; }
@@ -821,8 +821,8 @@ details.advanced .form-grid { margin-top: 13px; }
   .metric-value { font-size: 24px; }
   .topbar-title h1 { font-size: 21px; }
   .eyebrow { font-size: 8.5px; }
-  .btn-sync span:last-child { display: none; }
-  .btn-sync { width: 42px; padding: 9px; }
+  .topbar .btn-sync span:last-child { display: none; }
+  .topbar .btn-sync { width: 42px; padding: 9px; }
   .modal { padding: 20px; border-radius: 22px; }
 }
 @media (prefers-reduced-motion: reduce) {
