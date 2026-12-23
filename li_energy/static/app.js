@@ -1403,7 +1403,7 @@
                     <option value="livis" ${loginIdentity === 'livis' ? 'selected' : ''}>理想同学 · 独立登录位（推荐）</option>
                     <option value="lixiang" ${loginIdentity === 'lixiang' ? 'selected' : ''}>理想汽车 · 主 App 登录位</option>
                   </select>
-                  <span class="hint">选「理想同学」使用单独 OAuth client 登录，不占用手机 App 的登录位。想切换身份时先点右上「退出」，再用另一身份登录。</span>
+                  <span class="hint">选「理想同学」使用单独 OAuth client 和独立的理想同学验证页，不占用手机「理想汽车」App 的登录位。首次在新设备登录仍需完成一次官方短信验证；同一设备后续复用信任，通常无需重复验证。</span>
                 </div>
                 <div class="field"><label for="loginPhone">手机号</label><input class="input" id="loginPhone" name="phone" inputmode="tel" autocomplete="tel" placeholder="+86 138…"></div>
                 <div class="field"><label for="loginPassword">密码</label><input class="input" id="loginPassword" name="password" type="password" autocomplete="current-password" placeholder="账号密码"></div>
@@ -1625,10 +1625,21 @@
       started: false,
       verifyUrl: challenge.verify_url || '',
     };
-    openModal(`${modalHead('新设备需要短信验证', '理想账号的风控要求这台设备先完成一次安全验证。')}
+    const livis = challenge.login_identity === 'livis';
+    const title = livis ? '理想同学登录 · 首次设备验证' : '新设备需要短信验证';
+    const subtitle = livis
+      ? '新设备首次登录理想同学独立位，官方仍会要求一次短信验证；验证页使用理想同学自己的登录流程。'
+      : '理想账号的风控要求这台设备先完成一次安全验证。';
+    const step1 = livis
+      ? '点击下方「打开验证页」，用同一手机号登录理想同学官方页面。'
+      : '点击下方「打开官方验证页」，用同一手机号登录理想官方页面。';
+    const step2 = livis
+      ? '在官方页面完成滑块验证并输入短信验证码。首次新设备需要这一次验证，完成后本机复用设备信任，通常不再重复验证。'
+      : '在官方页面完成滑块验证，获取并输入短信验证码，完成官方登录。';
+    openModal(`${modalHead(title, subtitle)}
       <div class="sms-steps">
-        <div class="sms-step"><b>1</b><span>点击下方「打开官方验证页」，用同一手机号登录理想官方页面。</span></div>
-        <div class="sms-step"><b>2</b><span>在官方页面完成滑块验证，获取并输入短信验证码，完成官方登录。</span></div>
+        <div class="sms-step"><b>1</b><span>${step1}</span></div>
+        <div class="sms-step"><b>2</b><span>${step2}</span></div>
         <div class="sms-step"><b>3</b><span>回到本窗口。软件会用同一 device_id 自动检测设备是否已受信任，成功后继续换取 token。</span></div>
       </div>
       <div class="sms-open-row">

@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.3.6 — 2026-12-23
+
+- Mobile data source: the “立即同步” button no longer inherits the topbar-only 42px width, so its label fits inside the button. Topbar sync remains icon-only on narrow screens.
+- Livis (理想同学) login: the new-device SMS/trust page now uses the Livis-specific entry (`/app-auth/livis`, `client_id=40amUDKOdqQTaGDONZC1oY`, `scope=iam:client:type:lisa`) instead of the main-App H5 URL. The H5 page binds the same `device_id` to the Livis flow, so completing verification no longer signs the phone’s main Li Auto App out.
+- The SMS modal and login form now state clearly that a first login on a new device still requires one official SMS verification (an official risk-control requirement), and that the same device reuses trust afterwards.
+- Added tests for the Livis-specific H5 URLs and challenge identity (82 tests pass).
+
 ## 1.3.5 — 2026-12-22
 
 - Desktop settings: cards are now balanced into two independent columns (vehicle + calibration + privacy on the left, battery + account on the right), removing the large vertical holes caused by row-aligned grid heights. Below 1100px the cards become a single logical column.

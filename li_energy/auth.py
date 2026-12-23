@@ -11,6 +11,9 @@ from .db import Database
 from .key_suite import IdentityError, derive_identity
 from .pake_login import (
     CLIENT_ID,
+    LIVIS_CLIENT_ID,
+    LIVIS_LOGIN_SCOPE,
+    LIVIS_REDIRECT_URI,
     LOGIN_AUDIENCE,
     LOGIN_SCOPE,
     REDIRECT_URI,
@@ -37,21 +40,43 @@ class AuthError(RuntimeError):
 class SmsRequiredError(AuthError):
     """New-device risk control requires the official browser SMS flow."""
 
-    def __init__(self, xdev: str) -> None:
+    def __init__(self, xdev: str, app_type: str = "lixiang") -> None:
         self.xdev = xdev
-        self.verify_url, self.alt_url = build_web_login_urls(xdev)
+        self.app_type = normalize_login_identity(app_type)
+        self.verify_url, self.alt_url = build_web_login_urls(xdev, self.app_type)
         super().__init__(
             "该设备尚未受信任，需要先在理想官方页面完成滑块和短信验证。", code="sms_required"
         )
 
 
-def build_web_login_urls(device_id: str) -> tuple[str, str]:
+def build_web_login_urls(device_id: str, app_type: str = "lixiang") -> tuple[str, str]:
     """Official H5 login URLs that establish trust for our own device_id.
 
-    The SMS challenge is performed by the user in a real browser; this app
-    never receives or stores the SMS code.  These are the same H5 parameters
-    used by the verified ha-lixiang browser-assist flow.
+    For the Livis (理想同学) identity the trust page must use the Livis OAuth
+    client too.  Using the main-App H5 URL here would sign the user's phone
+    main App out even though the PAKE token exchange itself uses Livis.  The
+    SMS challenge is performed by the user in a real browser; this app never
+    receives or stores the SMS code.
     """
+    if normalize_login_identity(app_type) == "livis":
+        endpoint = ACCOUNT_BASE + "/app-auth/livis"
+        # Same entry URL used by the Livis web client.  It lands on
+        # /login/app/livis/identifier and binds authli_device_id from the query.
+        primary = endpoint + "?" + urlencode({
+            "client_id": LIVIS_CLIENT_ID,
+            "audience": LOGIN_AUDIENCE,
+            "scope": LIVIS_LOGIN_SCOPE,
+            "device_id": device_id,
+            "prompt": "login",
+            "required_scope": LIVIS_LOGIN_SCOPE,
+        })
+        alternative = endpoint + "?" + urlencode({
+            "client_id": LIVIS_CLIENT_ID,
+            "audience": LOGIN_AUDIENCE,
+            "scope": LIVIS_LOGIN_SCOPE,
+            "device_id": device_id,
+        })
+        return primary, alternative
     endpoint = ACCOUNT_BASE + "/app-auth"
     primary = endpoint + "?" + urlencode({
         "mode": "h5",
@@ -163,7 +188,7 @@ def _attempt_password_login(phone: str, password: str, xdev: str, app_type: str 
         detail = str(err.detail or err)
         status = getattr(err, "status", 0)
         if "SMS_CODE" in detail or "短信" in detail or (err.step == "login" and status == 300):
-            raise SmsRequiredError(xdev) from err
+            raise SmsRequiredError(xdev, app_type) from err
         if status == 401 or "密码错误" in detail:
             raise AuthError("手机号或密码不正确", code="bad_credentials") from err
         if status == 429 or "Too Many" in detail or "频繁" in detail:

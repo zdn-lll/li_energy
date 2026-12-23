@@ -12,8 +12,8 @@
 
 ## 下载与安装
 
-- **Windows 原生版**：[`LiEnergyLedger.exe`](https://github.com/zdn-lll/li_energy/releases/download/v1.3.5/LiEnergyLedger.exe)（Windows 10/11，64 位）。双击后直接在原生窗口里显示界面，不打开浏览器；首次启动会在 EXE 同目录创建 `li-energy-data` 保存数据和加密密钥。
-- **Android 版**：[`LiEnergyLedger-android.apk`](https://github.com/zdn-lll/li_energy/releases/download/v1.3.5/LiEnergyLedger-android.apk)（Android 7.0+，arm64-v8a / x86_64）。安装后界面直接显示在 App 内；数据保存在应用私有目录。仅官方 H5 短信验证页、文件选择与 CSV 下载会调用系统组件。
+- **Windows 原生版**：[`LiEnergyLedger.exe`](https://github.com/zdn-lll/li_energy/releases/download/v1.3.6/LiEnergyLedger.exe)（Windows 10/11，64 位）。双击后直接在原生窗口里显示界面，不打开浏览器；首次启动会在 EXE 同目录创建 `li-energy-data` 保存数据和加密密钥。
+- **Android 版**：[`LiEnergyLedger-android.apk`](https://github.com/zdn-lll/li_energy/releases/download/v1.3.6/LiEnergyLedger-android.apk)（Android 7.0+，arm64-v8a / x86_64）。安装后界面直接显示在 App 内；数据保存在应用私有目录。仅官方 H5 短信验证页、文件选择与 CSV 下载会调用系统组件。
 - 两个原生包都与本仓库的 Python 前端/后端使用同一套界面与公式；Windows 版已在本机 Windows 11 验证，Android 版已在 Android 11（API 30）模拟器验证。Android 侧载 APK 使用调试证书签名，正式上架需替换自己的发布签名。
 - 如需沿用源码模式已有的本机数据：关闭软件后，把 `data/li_energy.sqlite3` 和 `data/.vault.key` 复制到 EXE 同目录的 `li-energy-data` 文件夹，再启动 EXE。安装包本身不包含任何用户账号、令牌或数据库；Android 版使用独立的应用私有数据。
 - 生成的 CSV 在 Android 上保存到系统 `Download` 目录；在 Windows 浏览器源运行时由浏览器下载。
@@ -85,7 +85,7 @@ Windows 侧账号、Cookie、VIN 与数据库只保存在本机；Android 侧保
 
 1. 打开「设置」，填写 **17 位 VIN**。文档中的理想 i6 选「新平台（L / i / X）」；理想 ONE 等 M 系选「M 系」。不确认时可用「自动判断」。
 2. 在「账号连接」里选择一种方式：
-   - **手机号 / 短信验证**：走 App 的 PAKE 流程；新设备触发短信风控时，会弹出引导，在理想官方 H5 页面完成滑块与短信验证，软件检测到设备受信任后自动继续登录。登录前可选择「理想同学」独立登录位，避免占用手机「理想汽车」App 的登录位。
+   - **手机号 / 短信验证**：走 App 的 PAKE 流程；新设备触发短信风控时，会弹出引导，在所选身份对应的理想官方 H5 页面完成滑块与短信验证，软件检测到设备受信任后自动继续登录。登录前可选择「理想同学」独立登录位：首次在新设备登录仍需完成一次官方短信验证，但验证页使用理想同学自己的入口，不占用手机「理想汽车」App 的登录位。
    - **令牌导入**：粘贴 `access_token`，可选 `refresh_token`、`device_id`。没有 `hac_key/key_id` 时会调用 keySuite 自动派生本设备签名身份；来自理想同学的 `LISA-` 令牌请选择对应的登录身份。
 3. 在「剩余电量口径」里填写电池额定容量（只需一次，接口只返回 SOC 百分比，不返回 kWh），然后选择：
    - `SOC × 电池容量`：打开页面或同步时会自动从车辆接口读取当前 SOC（%），软件折算成 kWh；
@@ -99,9 +99,13 @@ Windows 侧账号、Cookie、VIN 与数据库只保存在本机；Android 侧保
 
 手机号登录如果返回 `require=SMS_CODE`（新设备风控），软件不会只报错，而是打开一个验证引导：
 
-1. 点击「打开官方验证页」，在理想官方 H5 页面用同一手机号登录，完成滑块验证并输入短信验证码。
+1. 点击「打开官方验证页」，在所选登录身份对应的理想官方 H5 页面用同一手机号登录，完成滑块验证并输入短信验证码。
 2. 回到原窗口，软件用**同一个 `device_id`** 尝试 PAKE 登录；设备被标记为受信任后，自动派生签名身份、保存 token 并继续同步。
 3. 验证码只在官方页面输入，本软件不读取、不保存验证码。为了完成同一设备的 token 换取，手机号与密码会短暂保存在服务进程内存中；验证成功、取消或 15 分钟到期后立即清除，不写入 SQLite。
+
+- 选择「理想汽车」时，引导页使用主 App 的 `/app-auth` H5 入口。
+- 选择「理想同学」时，引导页改用理想同学自己的 `/app-auth/livis` 入口（`client_id=40amUDKOdqQTaGDONZC1oY`、`scope=iam:client:type:lisa`、`prompt=login`）；它会把同一个 `device_id` 绑定到理想同学登录流程，不会再通过主 App 的 H5 登录，因此不会占用/挤掉手机「理想汽车」App 的登录位。
+- **首次在新设备上使用理想同学登录位，官方风控仍会要求完成一次短信验证**；这一步无法从软件侧绕过。完成一次设备信任后，同一 `device_id` 后续登录通常不再要求验证码，软件会复用已保存的登录态，只有手动重新登录或会话过期才会重新验证。
 
 ![短信验证引导](screenshots/sms_verify.png)
 
@@ -113,7 +117,7 @@ Windows 侧账号、Cookie、VIN 与数据库只保存在本机；Android 侧保
 
 - 使用独立的 OAuth client（`LISA-` 会话，参考实现实测约 90 天）和独立的 keySuite 签名身份，因此不占用手机「理想汽车」App 的登录位。
 - 上游参考项目在同一辆车上实测，理想同学登录位的实时状态、车控、充电统计/明细、里程统计等功能与主 App 一致；本软件使用它登录后同样会读取 travel / chargeRecords 与 VSS SOC。
-- 新设备仍可能需要先在官方 H5 完成滑块 + 短信；信任是按 `device_id` 生效的，所以引导链接继续使用主 App 的 H5 参数，真正登录时再按所选身份走 PAKE。
+- 新设备首次登录仍可能需要先在**理想同学自己的 H5** 完成滑块 + 短信；设备信任按 `device_id` 全局生效，完成验证后软件才会按所选身份走 PAKE，不会通过主 App 的 H5 进行登录。
 - 切换登录位需先点右上「退出」，再用另一身份登录。登录后软件只使用 refresh_token 免密续期，不会反复密码登录；只有手动重新登录才可能影响对应登录位。
 - 家人/授权账号可能缺少部分服务权限；若无法换到 VSS scope，软件会回退到主 client 重试，仍失败则保留手动 SOC 后备。
 
@@ -194,7 +198,7 @@ GET /ssp-as-mobile-api/v3-0/vehicles/energy-cost/monthly/{YYYY}/{M}/{VIN}
 python -m unittest discover -s tests -v
 ```
 
-共 79 个测试，覆盖：
+共 82 个测试，覆盖：
 
 - 公式计算、单位换算、数据缺失与异常日标记；
 - 充电 4 类聚合、充电明细、月度 / 每日 / 累计里程解析、CSV 中英文表头；
@@ -212,7 +216,8 @@ python -m unittest discover -s tests -v
 - M 系 energy-cost 接口只在代码层实现了通用解析，尚未用实车样本验证。
 - 自动 SOC 依赖手机号 + 密码登录产生的会话 cookie；仅导入令牌或会话过期时无法自动读取，只能手动填写。VSS 返回的是车辆最近一次上报值，车辆休眠时可能不是秒级实时；SOC 折算成 kWh 仍需要手动填写一次电池容量。
 - 短信验证依赖理想官方 H5 页面的滑块/验证码；本软件不绕过滑块，也不接触验证码。PAKE 换取 token 仍需要密码；纯短信、无密码登录请使用令牌导入。
-- 使用「理想汽车」登录位重复密码登录可能让手机 App 下线；要同时在线请改用「理想同学」独立登录位。无论哪种身份，都应低频登录/同步，避免触发账号风控。
+- 使用「理想汽车」登录位重复密码登录可能让手机 App 下线；要同时在线请改用「理想同学」独立登录位。首次在新设备使用理想同学登录位仍需一次官方短信验证（验证页使用理想同学 client，不占用主 App 登录位），完成设备信任后同一设备通常不再要求验证码。无论哪种身份，都应低频登录/同步，避免触发账号风控。
+- 密码登录的 PAKE 流程无法用短信验证码替代；只有短信、没有密码的账号请先在官方 App 设置密码，或使用「令牌导入」（理想同学的 `LISA-` 令牌请选择对应身份）。
 - 每日 / 每月 `elecEnergy` 是官方**驱动电耗**，不是包含空调、车机、待机和充电损耗的实际总耗电；每日值只有 0.1 kWh 精度，月度合计优先，不拿每日值反推月度总额。
 - 当前为手动触发同步，没有后台定时任务。需要定时运行时可用系统计划任务调用同一接口；不要高频轮询。
 
@@ -242,7 +247,7 @@ li_energy/
   vault.py                     Fernet 本地加密
   demo.py                      演示数据
   static/                      中文仪表盘（原生 HTML/CSS/JS，无 CDN）
-tests/                         79 个单元 / 集成测试
+tests/                         82 个单元 / 集成测试
 screenshots/                   本次构建的界面截图
 THIRD_PARTY_NOTICES.md         ha-lixiang MIT 许可与署名
 ```

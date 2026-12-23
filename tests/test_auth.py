@@ -79,6 +79,40 @@ class WebAssistTests(unittest.TestCase):
         self.assertIn("device_id=device-123", alt)
         self.assertNotIn("audience=", alt)
 
+    def test_livis_h5_urls_use_livis_client(self):
+        primary, alt = build_web_login_urls("device-123", "livis")
+        for url in (primary, alt):
+            self.assertTrue(url.startswith("https://account.lixiang.com/app-auth/livis?"))
+            self.assertIn("client_id=40amUDKOdqQTaGDONZC1oY", url)
+            self.assertIn("scope=iam%3Aclient%3Atype%3Alisa", url)
+            self.assertIn("device_id=device-123", url)
+            self.assertNotIn("2AQClOaegaA7XecMSFx1p", url)
+        self.assertIn("prompt=login", primary)
+        self.assertIn("required_scope=iam%3Aclient%3Atype%3Alisa", primary)
+
+    def test_livis_sms_requirement_uses_livis_verify_page(self):
+        err = SmsRequiredError("device-123", "livis")
+        self.assertEqual(err.app_type, "livis")
+        self.assertTrue(err.verify_url.startswith("https://account.lixiang.com/app-auth/livis?"))
+        self.assertNotIn("2AQClOaegaA7XecMSFx1p", err.verify_url)
+        self.assertIn("device_id=device-123", err.alt_url)
+
+    def test_livis_password_login_sms_challenge_carries_livis_urls(self):
+        tmp = tempfile.TemporaryDirectory()
+        try:
+            db = Database(Path(tmp.name) / "test.sqlite3")
+            with mock.patch("li_energy.auth.LixiangDirectLogin") as login_cls:
+                login_cls.return_value.login.side_effect = LoginError(
+                    "login", 300, "require=SMS_CODE"
+                )
+                with self.assertRaises(SmsRequiredError) as ctx:
+                    login_with_password(db, "13800138000", "pw", app_type="livis")
+            self.assertEqual(ctx.exception.app_type, "livis")
+            self.assertIn("/app-auth/livis?", ctx.exception.verify_url)
+            self.assertIn("client_id=40amUDKOdqQTaGDONZC1oY", ctx.exception.verify_url)
+        finally:
+            tmp.cleanup()
+
     def test_sms_requirement_keeps_same_device_for_retry(self):
         tmp = tempfile.TemporaryDirectory()
         try:

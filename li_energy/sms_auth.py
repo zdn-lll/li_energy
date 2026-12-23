@@ -199,6 +199,7 @@ class SmsChallengeManager:
             "message": item["message"],
             "attempts": item["attempts"],
             "expires_in": remaining,
+            "login_identity": item.get("app_type") or "lixiang",
             "verify_url": item["verify_url"],
             "alt_url": item["alt_url"],
             "connection": item["connection"] if item["status"] == "success" else None,

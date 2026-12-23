@@ -62,6 +62,7 @@ class SmsChallengeManagerTests(unittest.TestCase):
 
     def test_challenge_preserves_selected_login_identity(self):
         challenge = self.manager.start(**self.kwargs, app_type="livis")
+        self.assertEqual(challenge["login_identity"], "livis")
         with mock.patch(
             "li_energy.sms_auth.login_with_password",
             return_value={"ready": True},
